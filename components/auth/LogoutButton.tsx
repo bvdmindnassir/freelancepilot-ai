@@ -27,7 +27,7 @@ function LogoutSubmit({ variant }: { variant: "sidebar" | "topbar" }) {
       disabled={pending}
       aria-label="Sign out"
       title="Sign out"
-      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-60 sm:px-3"
+      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-xs font-semibold text-slate-300 transition hover:border-rose-400/35 hover:bg-rose-500/15 hover:text-rose-200 disabled:cursor-not-allowed disabled:opacity-60 sm:px-3"
     >
       {pending ? <SpinnerIcon size={15} /> : <LogOutIcon size={15} />}
       <span className="hidden md:inline">{pending ? "Signing out…" : "Sign Out"}</span>

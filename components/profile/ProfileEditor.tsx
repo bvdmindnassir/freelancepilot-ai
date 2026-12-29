@@ -12,7 +12,9 @@ import {
   XIcon,
 } from "@/components/ui/Icons";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { RippleButton } from "@/components/ui/RippleButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { INITIAL_PROFILE, PORTFOLIO_ITEMS } from "@/lib/demo-data";
 import type { FreelancerProfile } from "@/types";
 
@@ -63,22 +65,21 @@ export function ProfileEditor() {
       <DemoBanner text="Changes made to this demonstration profile stay in browser memory for the current session." />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Summary card */}
         <aside className="space-y-6 xl:col-span-4">
-          <div className="card-surface overflow-hidden">
-            <div className="h-24 bg-gradient-to-r from-[#0b132b] via-[#132559] to-[#2563eb]" />
+          <TiltCard maxTilt={5} glowColor="rgba(139, 92, 246, 0.25)" className="card-surface overflow-hidden">
+            <div className="h-24 bg-gradient-to-r from-blue-600/80 via-indigo-600/80 to-violet-600/80" />
             <div className="px-6 pb-6">
               <div className="-mt-11 flex items-end justify-between gap-3">
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-blue-600 to-sky-400 text-2xl font-bold text-white shadow-md">
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-[#0c1633] bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-2xl font-bold text-white shadow-[0_0_24px_-4px_rgba(99,102,241,0.75)]">
                   {initials || "FP"}
                 </div>
                 <StatusBadge status={profile.availability} />
               </div>
 
-              <h2 className="mt-4 text-xl font-bold text-slate-900">{profile.fullName}</h2>
-              <p className="mt-0.5 text-sm font-medium text-blue-600">{profile.title}</p>
+              <h2 className="mt-4 text-xl font-bold text-white">{profile.fullName}</h2>
+              <p className="mt-0.5 text-sm font-medium text-gradient">{profile.title}</p>
 
-              <div className="mt-5 space-y-2.5 text-xs text-slate-600">
+              <div className="mt-5 space-y-2.5 text-xs text-slate-300">
                 <p className="flex items-center gap-2">
                   <MailIcon size={15} className="text-slate-400" />
                   <span className="truncate">{profile.email}</span>
@@ -97,63 +98,61 @@ export function ProfileEditor() {
                 </p>
               </div>
 
-              <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center">
+              <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] p-3 text-center">
                 <div>
-                  <p className="text-base font-bold text-slate-900">${profile.hourlyRate}</p>
-                  <p className="text-[11px] text-slate-500">Hourly</p>
+                  <p className="text-base font-bold text-white tabular-nums">${profile.hourlyRate}</p>
+                  <p className="text-[11px] text-slate-400">Hourly</p>
                 </div>
-                <div className="border-x border-slate-200">
-                  <p className="text-base font-bold text-slate-900">
+                <div className="border-x border-white/10">
+                  <p className="text-base font-bold text-white tabular-nums">
                     {profile.completedProjects}
                   </p>
-                  <p className="text-[11px] text-slate-500">Projects</p>
+                  <p className="text-[11px] text-slate-400">Projects</p>
                 </div>
                 <div>
-                  <p className="text-base font-bold text-emerald-600">
+                  <p className="text-base font-bold text-emerald-300 tabular-nums">
                     {profile.satisfactionRate}%
                   </p>
-                  <p className="text-[11px] text-slate-500">Rating</p>
+                  <p className="text-[11px] text-slate-400">Rating</p>
                 </div>
               </div>
             </div>
-          </div>
+          </TiltCard>
 
-          {/* Portfolio highlights */}
           <div className="card-surface p-5">
-            <h3 className="text-sm font-semibold text-slate-900">Featured Portfolio</h3>
+            <h3 className="text-sm font-semibold text-white">Featured Portfolio</h3>
             <ul className="mt-3 space-y-3">
               {PORTFOLIO_ITEMS.map((item) => (
                 <li
                   key={item.id}
-                  className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5"
+                  className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 transition hover:border-blue-400/35"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-slate-900">{item.title}</p>
+                    <p className="text-xs font-semibold text-white">{item.title}</p>
                     <span className="text-[11px] font-medium text-slate-400">{item.year}</span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-blue-600 font-medium">
+                  <p className="mt-0.5 text-[11px] font-medium text-sky-300">
                     {item.client} · {item.category}
                   </p>
-                  <p className="mt-1.5 text-xs text-slate-600">{item.outcome}</p>
+                  <p className="mt-1.5 text-xs text-slate-300/85">{item.outcome}</p>
                 </li>
               ))}
             </ul>
           </div>
         </aside>
 
-        {/* Editable profile form */}
         <form onSubmit={handleSave} className="card-surface space-y-6 p-5 sm:p-6 xl:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
+              <h2 className="text-base font-semibold text-white sm:text-lg">
                 Profile Details
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-400">
                 Keep your headline, bio, and skills sharp for proposal matching
               </p>
             </div>
             {savedToast && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
                 <CheckIcon size={14} />
                 Changes saved locally
               </span>
@@ -162,32 +161,32 @@ export function ProfileEditor() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Full Name
               </label>
               <input
                 type="text"
                 value={profile.fullName}
                 onChange={(e) => setProfile({ ...profile, fullName: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Professional Title
               </label>
               <input
                 type="text"
                 value={profile.title}
                 onChange={(e) => setProfile({ ...profile, title: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Hourly Rate (USD)
               </label>
               <input
@@ -197,11 +196,11 @@ export function ProfileEditor() {
                 onChange={(e) =>
                   setProfile({ ...profile, hourlyRate: Number(e.target.value) || 0 })
                 }
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Availability
               </label>
               <select
@@ -212,7 +211,7 @@ export function ProfileEditor() {
                     availability: e.target.value as FreelancerProfile["availability"],
                   })
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3 py-2.5 text-sm"
               >
                 <option value="Available Now">Available Now</option>
                 <option value="Limited Availability">Limited Availability</option>
@@ -220,72 +219,71 @@ export function ProfileEditor() {
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Location
               </label>
               <input
                 type="text"
                 value={profile.location}
                 onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Contact Email
               </label>
               <input
                 type="email"
                 value={profile.email}
                 onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Portfolio Website
               </label>
               <input
                 type="url"
                 value={profile.website}
                 onChange={(e) => setProfile({ ...profile, website: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-slate-300">
               Professional Bio
             </label>
             <textarea
               rows={4}
               value={profile.bio}
               onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-              className="w-full resize-none rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm leading-relaxed outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="glass-input w-full resize-none px-3.5 py-2.5 text-sm leading-relaxed"
             />
           </div>
 
-          {/* Skills editor */}
           <div>
-            <label className="mb-2 block text-xs font-semibold text-slate-700">
+            <label className="mb-2 block text-xs font-semibold text-slate-300">
               Core Skills & Technologies
             </label>
             <div className="flex flex-wrap gap-2">
               {profile.skills.map((skill) => (
                 <span
                   key={skill}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-200"
                 >
                   {skill}
                   <button
                     type="button"
                     onClick={() => handleRemoveSkill(skill)}
                     aria-label={`Remove ${skill}`}
-                    className="rounded-full p-0.5 text-blue-500 transition hover:bg-blue-100 hover:text-blue-900"
+                    className="rounded-full p-0.5 text-blue-300 transition hover:bg-white/15 hover:text-white"
                   >
                     <XIcon size={12} />
                   </button>
@@ -304,12 +302,12 @@ export function ProfileEditor() {
                   }
                 }}
                 placeholder="Add a skill (e.g., PostgreSQL)"
-                className="w-full max-w-xs rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full max-w-xs px-3.5 py-2 text-sm"
               />
               <button
                 type="button"
                 onClick={handleAddSkill}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-blue-400/40 hover:bg-blue-500/15 hover:text-white"
               >
                 <PlusIcon size={14} />
                 Add
@@ -317,20 +315,17 @@ export function ProfileEditor() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
+          <div className="flex items-center justify-end gap-3 border-t border-white/[0.08] pt-5">
             <button
               type="button"
               onClick={() => setProfile(INITIAL_PROFILE)}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
             >
               Reset Demo Profile
             </button>
-            <button
-              type="submit"
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700"
-            >
+            <RippleButton type="submit" className="px-5 py-2.5 text-sm">
               Save Changes
-            </button>
+            </RippleButton>
           </div>
         </form>
       </div>

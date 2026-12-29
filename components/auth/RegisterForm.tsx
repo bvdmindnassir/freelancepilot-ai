@@ -13,6 +13,7 @@ import {
   SpinnerIcon,
   UserIcon,
 } from "@/components/ui/Icons";
+import { RippleButton, RippleLink } from "@/components/ui/RippleButton";
 
 const INITIAL_STATE: AuthActionState = { error: null, success: null };
 
@@ -23,24 +24,21 @@ export function RegisterForm() {
   if (state.needsEmailConfirmation && state.success) {
     return (
       <div className="space-y-5 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300 shadow-[0_0_24px_-6px_rgba(52,211,153,0.6)]">
           <CheckIcon size={22} />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Check your inbox</h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          <h2 className="text-xl font-bold text-white">Check your inbox</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-300">
             {state.success}
           </p>
           {state.email && (
-            <p className="mt-2 text-xs font-semibold text-slate-800">{state.email}</p>
+            <p className="mt-2 text-xs font-semibold text-sky-300">{state.email}</p>
           )}
         </div>
-        <Link
-          href="/login"
-          className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-        >
+        <RippleLink href="/login" className="w-full px-4 py-2.5 text-sm">
           Back to Sign In
-        </Link>
+        </RippleLink>
       </div>
     );
   }
@@ -48,10 +46,10 @@ export function RegisterForm() {
   return (
     <div>
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="text-2xl font-bold tracking-tight text-white">
           Create your account
         </h2>
-        <p className="mt-1.5 text-sm text-slate-500">
+        <p className="mt-1.5 text-sm text-slate-400">
           Start managing proposals, clients, and earnings with FreelancePilot AI.
         </p>
       </div>
@@ -59,9 +57,9 @@ export function RegisterForm() {
       {state.error && (
         <div
           role="alert"
-          className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-800"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-400/30 bg-rose-500/12 px-3.5 py-3 text-xs leading-relaxed text-rose-200 backdrop-blur-sm"
         >
-          <AlertCircleIcon size={16} className="mt-0.5 shrink-0 text-rose-600" />
+          <AlertCircleIcon size={16} className="mt-0.5 shrink-0 text-rose-400" />
           <span>{state.error}</span>
         </div>
       )}
@@ -70,7 +68,7 @@ export function RegisterForm() {
         <div>
           <label
             htmlFor="register-name"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-slate-300"
           >
             Full Name
           </label>
@@ -87,7 +85,7 @@ export function RegisterForm() {
               autoComplete="name"
               disabled={isPending}
               placeholder="Alex Rivera"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+              className="glass-input w-full py-2.5 pl-10 pr-3.5 text-sm disabled:opacity-60"
             />
           </div>
         </div>
@@ -95,7 +93,7 @@ export function RegisterForm() {
         <div>
           <label
             htmlFor="register-email"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-slate-300"
           >
             Email Address
           </label>
@@ -112,7 +110,7 @@ export function RegisterForm() {
               autoComplete="email"
               disabled={isPending}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+              className="glass-input w-full py-2.5 pl-10 pr-3.5 text-sm disabled:opacity-60"
             />
           </div>
         </div>
@@ -120,7 +118,7 @@ export function RegisterForm() {
         <div>
           <label
             htmlFor="register-password"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-slate-300"
           >
             Password
           </label>
@@ -138,13 +136,13 @@ export function RegisterForm() {
               autoComplete="new-password"
               disabled={isPending}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+              className="glass-input w-full py-2.5 pl-10 pr-10 text-sm disabled:opacity-60"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition hover:text-slate-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition hover:text-white"
             >
               {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
             </button>
@@ -154,7 +152,7 @@ export function RegisterForm() {
         <div>
           <label
             htmlFor="register-confirm"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-slate-300"
           >
             Confirm Password
           </label>
@@ -172,15 +170,15 @@ export function RegisterForm() {
               autoComplete="new-password"
               disabled={isPending}
               placeholder="Re-enter your password"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+              className="glass-input w-full py-2.5 pl-10 pr-3.5 text-sm disabled:opacity-60"
             />
           </div>
         </div>
 
-        <button
+        <RippleButton
           type="submit"
           disabled={isPending}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-75"
+          className="mt-2 w-full px-4 py-2.5 text-sm"
         >
           {isPending ? (
             <>
@@ -190,14 +188,14 @@ export function RegisterForm() {
           ) : (
             "Create Account"
           )}
-        </button>
+        </RippleButton>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-slate-400">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-blue-600 transition hover:text-blue-700"
+          className="font-semibold text-sky-400 transition hover:text-sky-300"
         >
           Sign in
         </Link>

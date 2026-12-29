@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { MotionProvider } from "@/components/ui/MotionProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | FreelancePilot AI",
   },
   description:
-    "AI-powered freelancing management dashboard for proposals, job applications, clients, and earnings.",
+    "Futuristic AI-powered freelancing management dashboard for proposals, job applications, clients, and earnings.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,8 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#f4f7fb] font-sans text-slate-900">
-        {children}
+      <body className="min-h-full bg-[#050918] font-sans text-slate-100">
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

@@ -343,3 +343,24 @@ export function SpinnerIcon({ size = 16, className = "", ...props }: IconProps) 
     </svg>
   );
 }
+
+export function SendIcon({ size = 16, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <line x1="22" y1="2" x2="11" y2="13" />
+      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+    </svg>
+  );
+}
+
+export function BotIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <rect x="4" y="8" width="16" height="12" rx="3" />
+      <line x1="12" y1="4" x2="12" y2="8" />
+      <circle cx="12" cy="3" r="1" fill="currentColor" stroke="none" />
+      <circle cx="9.5" cy="14" r="1" fill="currentColor" stroke="none" />
+      <circle cx="14.5" cy="14" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { EarningsChart } from "@/components/dashboard/EarningsChart";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { RecentApplications } from "@/components/dashboard/RecentApplications";
@@ -11,6 +10,7 @@ import {
   SparklesIcon,
   WalletIcon,
 } from "@/components/ui/Icons";
+import { RippleLink } from "@/components/ui/RippleButton";
 import { StatCard } from "@/components/ui/StatCard";
 import {
   formatCurrency,
@@ -35,65 +35,58 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome hero section */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b132b] via-[#11204a] to-[#1d4ed8] p-6 text-white shadow-lg shadow-slate-900/10 sm:p-8">
+      {/* Futuristic glowing hero section */}
+      <section className="relative overflow-hidden rounded-2xl border border-blue-400/25 bg-gradient-to-br from-[#0c1a42]/90 via-[#111942]/88 to-[#27185c]/80 p-6 shadow-[0_20px_60px_-20px_rgba(37,99,235,0.45)] backdrop-blur-2xl sm:p-8">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-violet-500/28 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-sky-400/15 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-blue-500/25 blur-3xl"
         />
+        <div aria-hidden="true" className="cyber-grid pointer-events-none absolute inset-0 opacity-60" />
 
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blue-100 ring-1 ring-inset ring-white/15 backdrop-blur-sm">
-              <SparklesIcon size={13} className="text-sky-300" />
-              Phase 1 · Interactive SaaS Preview
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs font-medium text-blue-100 backdrop-blur-md">
+              <SparklesIcon size={13} className="text-cyan-300" />
+              Next-Gen Freelancing Command Center
             </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-              Welcome to FreelancePilot AI
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
+              Welcome to <span className="text-gradient">FreelancePilot AI</span>
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-blue-100/90 sm:text-base">
+            <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
               Manage proposals, job applications, clients, and monthly revenue from one
-              streamlined command center built for independent professionals.
+              intelligent, glowing workspace built for independent professionals.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/proposals"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0b132b] shadow-sm transition hover:bg-blue-50"
-            >
-              <SparklesIcon size={16} className="text-blue-600" />
+            <RippleLink href="/proposals" variant="primary" className="px-4 py-2.5 text-sm">
+              <SparklesIcon size={16} />
               Generate Proposal
-            </Link>
-            <Link
-              href="/applications?new=1"
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/20"
-            >
+            </RippleLink>
+            <RippleLink href="/applications?new=1" variant="glass" className="px-4 py-2.5 text-sm">
               <PlusIcon size={16} />
               Add Application
-            </Link>
-            <Link
-              href="/earnings"
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/20"
-            >
+            </RippleLink>
+            <RippleLink href="/earnings" variant="glass" className="px-4 py-2.5 text-sm">
               <WalletIcon size={16} />
               View Earnings
-            </Link>
+            </RippleLink>
           </div>
         </div>
       </section>
 
       <DemoBanner />
 
-      {/* KPI statistics cards */}
+      {/* 3D Tilt KPI statistics cards with animated counters */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Total Applications"
           value={String(totalApplications)}
+          numericValue={totalApplications}
           change="+24%"
           changeLabel="vs last month"
           trend="up"
@@ -103,6 +96,7 @@ export default function DashboardPage() {
         <StatCard
           title="Active Projects"
           value={String(activeProjects)}
+          numericValue={activeProjects}
           change="+2"
           changeLabel="new kickoffs this month"
           trend="up"
@@ -112,15 +106,18 @@ export default function DashboardPage() {
         <StatCard
           title="Pending Proposals"
           value={String(pendingProposals)}
+          numericValue={pendingProposals}
           change="Awaiting"
           changeLabel="avg reply in 3 days"
           trend="neutral"
-          accent="indigo"
+          accent="violet"
           icon={<FileTextIcon size={21} />}
         />
         <StatCard
           title="Total Earnings"
           value={formatCurrency(totalEarnings)}
+          numericValue={totalEarnings}
+          valuePrefix="$"
           change="+18.4%"
           changeLabel="annual demo revenue"
           trend="up"

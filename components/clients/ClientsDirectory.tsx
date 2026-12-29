@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { DemoBanner } from "@/components/ui/DemoBanner";
 import { MailIcon, MapPinIcon, PlusIcon, SearchIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { RippleButton } from "@/components/ui/RippleButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { formatCurrency, formatShortDate, INITIAL_CLIENTS } from "@/lib/demo-data";
 import type { Client, ClientStatus } from "@/types";
 
@@ -73,7 +76,7 @@ export function ClientsDirectory() {
       totalSpent: 0,
       lastContact: "2026-12-28",
       industry: industry.trim() || "Technology",
-      avatarColor: "bg-blue-600",
+      avatarColor: "bg-gradient-to-br from-blue-500 to-violet-600",
       recentProject: recentProject.trim() || "Initial Discovery",
     };
     setClients((prev) => [newClient, ...prev]);
@@ -93,41 +96,42 @@ export function ClientsDirectory() {
         title="Clients"
         description="Manage active retainers, ongoing engagements, and prospective client accounts."
         actions={
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700"
-          >
+          <RippleButton onClick={() => setModalOpen(true)} className="px-4 py-2.5 text-sm">
             <PlusIcon size={16} />
             Add Client
-          </button>
+          </RippleButton>
         }
       />
 
       <DemoBanner text="All client profiles, contact emails, and spend totals are placeholder demonstration records." />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <div className="card-surface p-4">
-          <p className="text-xs font-medium text-slate-500">Total Clients</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{clients.length}</p>
+        <div className="card-surface card-surface-hover p-4">
+          <p className="text-xs font-medium text-slate-400">Total Clients</p>
+          <p className="mt-1 text-2xl font-bold text-white">
+            <AnimatedCounter value={clients.length} />
+          </p>
         </div>
-        <div className="card-surface p-4">
-          <p className="text-xs font-medium text-slate-500">Active & Retainers</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-600">{activeCount}</p>
+        <div className="card-surface card-surface-hover p-4">
+          <p className="text-xs font-medium text-slate-400">Active & Retainers</p>
+          <p className="mt-1 text-2xl font-bold text-emerald-300">
+            <AnimatedCounter value={activeCount} />
+          </p>
         </div>
-        <div className="card-surface p-4">
-          <p className="text-xs font-medium text-slate-500">Retainer Accounts</p>
-          <p className="mt-1 text-2xl font-bold text-blue-600">{retainerCount}</p>
+        <div className="card-surface card-surface-hover p-4">
+          <p className="text-xs font-medium text-slate-400">Retainer Accounts</p>
+          <p className="mt-1 text-2xl font-bold text-violet-300">
+            <AnimatedCounter value={retainerCount} />
+          </p>
         </div>
-        <div className="card-surface p-4">
-          <p className="text-xs font-medium text-slate-500">Lifetime Client Value</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">
-            {formatCurrency(totalSpent)}
+        <div className="card-surface card-surface-hover p-4">
+          <p className="text-xs font-medium text-slate-400">Lifetime Value</p>
+          <p className="mt-1 text-2xl font-bold text-gradient">
+            <AnimatedCounter value={totalSpent} prefix="$" />
           </p>
         </div>
       </div>
 
-      {/* Filters */}
       <div className="card-surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
           <SearchIcon
@@ -139,7 +143,7 @@ export function ClientsDirectory() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search clients or industries…"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+            className="glass-input w-full py-2 pl-9 pr-3.5 text-sm"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -150,8 +154,8 @@ export function ClientsDirectory() {
               onClick={() => setStatusFilter(option)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 statusFilter === option
-                  ? "bg-blue-600 text-white shadow-sm"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-[0_0_16px_-4px_rgba(99,102,241,0.65)]"
+                  : "border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.09] hover:text-white"
               }`}
             >
               {option}
@@ -160,84 +164,86 @@ export function ClientsDirectory() {
         </div>
       </div>
 
-      {/* Client cards */}
       {filtered.length === 0 ? (
         <div className="card-surface px-6 py-14 text-center">
-          <p className="text-sm font-semibold text-slate-900">No clients match your search</p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="text-sm font-semibold text-white">No clients match your search</p>
+          <p className="mt-1 text-xs text-slate-400">
             Adjust the filter or add a new demonstration client.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((client) => (
-            <article
+            <TiltCard
               key={client.id}
-              className="card-surface card-surface-hover flex flex-col p-5"
+              maxTilt={5}
+              glowColor="rgba(139, 92, 246, 0.2)"
+              className="card-surface card-surface-hover"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white ${client.avatarColor}`}
-                  >
-                    {getInitials(client.name)}
+              <article className="flex h-full flex-col p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white shadow-lg ${client.avatarColor}`}
+                    >
+                      {getInitials(client.name)}
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="truncate text-sm font-semibold text-white">
+                        {client.name}
+                      </h2>
+                      <p className="truncate text-xs text-slate-400">{client.company}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h2 className="truncate text-sm font-semibold text-slate-900">
-                      {client.name}
-                    </h2>
-                    <p className="truncate text-xs text-slate-500">{client.company}</p>
+                  <StatusBadge status={client.status} />
+                </div>
+
+                <div className="mt-4 space-y-2 text-xs text-slate-300">
+                  <p className="flex items-center gap-2 truncate">
+                    <MailIcon size={14} className="shrink-0 text-slate-400" />
+                    <span className="truncate">{client.email}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <MapPinIcon size={14} className="shrink-0 text-slate-400" />
+                    <span>
+                      {client.location} · {client.industry}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-400">Total Billed</p>
+                    <p className="mt-0.5 text-sm font-bold text-white tabular-nums">
+                      {formatCurrency(client.totalSpent)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-400">Active Projects</p>
+                    <p className="mt-0.5 text-sm font-bold text-sky-300">
+                      {client.activeProjects}
+                    </p>
                   </div>
                 </div>
-                <StatusBadge status={client.status} />
-              </div>
 
-              <div className="mt-4 space-y-2 text-xs text-slate-600">
-                <p className="flex items-center gap-2 truncate">
-                  <MailIcon size={14} className="shrink-0 text-slate-400" />
-                  <span className="truncate">{client.email}</span>
-                </p>
-                <p className="flex items-center gap-2">
-                  <MapPinIcon size={14} className="shrink-0 text-slate-400" />
-                  <span>
-                    {client.location} · {client.industry}
+                <div className="mt-auto flex items-center justify-between border-t border-white/[0.08] pt-3.5 text-xs">
+                  <span className="truncate pr-2 text-slate-400">
+                    Last contact: {formatShortDate(client.lastContact)}
                   </span>
-                </p>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
-                <div>
-                  <p className="text-[11px] font-medium text-slate-500">Total Billed</p>
-                  <p className="mt-0.5 text-sm font-bold text-slate-900">
-                    {formatCurrency(client.totalSpent)}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveClient(client)}
+                    className="shrink-0 font-semibold text-sky-400 transition hover:text-sky-300"
+                  >
+                    View profile
+                  </button>
                 </div>
-                <div>
-                  <p className="text-[11px] font-medium text-slate-500">Active Projects</p>
-                  <p className="mt-0.5 text-sm font-bold text-blue-600">
-                    {client.activeProjects}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs">
-                <span className="truncate pr-2 text-slate-500">
-                  Last contact: {formatShortDate(client.lastContact)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveClient(client)}
-                  className="shrink-0 font-semibold text-blue-600 transition hover:text-blue-700"
-                >
-                  View profile
-                </button>
-              </div>
-            </article>
+              </article>
+            </TiltCard>
           ))}
         </div>
       )}
 
-      {/* Add client modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -247,7 +253,7 @@ export function ClientsDirectory() {
         <form onSubmit={handleAddClient} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Contact Name
               </label>
               <input
@@ -255,11 +261,11 @@ export function ClientsDirectory() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Company
               </label>
               <input
@@ -267,14 +273,14 @@ export function ClientsDirectory() {
                 required
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Email
               </label>
               <input
@@ -282,11 +288,11 @@ export function ClientsDirectory() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@demo.example"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Location
               </label>
               <input
@@ -294,14 +300,14 @@ export function ClientsDirectory() {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g., Berlin, Germany"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Industry
               </label>
               <input
@@ -309,17 +315,17 @@ export function ClientsDirectory() {
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
                 placeholder="e.g., FinTech"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Relationship Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ClientStatus)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3 py-2.5 text-sm"
               >
                 {CLIENT_STATUSES.filter((s) => s !== "All").map((s) => (
                   <option key={s} value={s}>
@@ -331,7 +337,7 @@ export function ClientsDirectory() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-slate-300">
               Latest Project
             </label>
             <input
@@ -339,7 +345,7 @@ export function ClientsDirectory() {
               value={recentProject}
               onChange={(e) => setRecentProject(e.target.value)}
               placeholder="e.g., SaaS Analytics Refresh"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="glass-input w-full px-3.5 py-2.5 text-sm"
             />
           </div>
 
@@ -347,21 +353,17 @@ export function ClientsDirectory() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-            >
+            <RippleButton type="submit" className="px-4 py-2 text-sm">
               Add Client
-            </button>
+            </RippleButton>
           </div>
         </form>
       </Modal>
 
-      {/* Client detail modal */}
       <Modal
         open={Boolean(activeClient)}
         onClose={() => setActiveClient(null)}
@@ -370,7 +372,7 @@ export function ClientsDirectory() {
       >
         {activeClient && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl bg-slate-50 p-4">
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] p-4">
               <div className="flex items-center gap-3">
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-xl text-sm font-bold text-white ${activeClient.avatarColor}`}
@@ -378,34 +380,34 @@ export function ClientsDirectory() {
                   {getInitials(activeClient.name)}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">{activeClient.industry}</p>
-                  <p className="text-xs text-slate-500">{activeClient.location}</p>
+                  <p className="text-sm font-semibold text-white">{activeClient.industry}</p>
+                  <p className="text-xs text-slate-400">{activeClient.location}</p>
                 </div>
               </div>
               <StatusBadge status={activeClient.status} />
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-xl border border-slate-100 p-3.5">
-                <p className="text-xs text-slate-500">Total Billed</p>
-                <p className="mt-1 font-bold text-slate-900">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+                <p className="text-xs text-slate-400">Total Billed</p>
+                <p className="mt-1 font-bold text-white tabular-nums">
                   {formatCurrency(activeClient.totalSpent)}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-100 p-3.5">
-                <p className="text-xs text-slate-500">Active Projects</p>
-                <p className="mt-1 font-bold text-blue-600">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+                <p className="text-xs text-slate-400">Active Projects</p>
+                <p className="mt-1 font-bold text-sky-300">
                   {activeClient.activeProjects}
                 </p>
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-slate-100 p-4 text-sm">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm">
+              <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
                 Recent Engagement
               </p>
-              <p className="font-semibold text-slate-900">{activeClient.recentProject}</p>
-              <p className="text-xs text-slate-500">
+              <p className="font-semibold text-white">{activeClient.recentProject}</p>
+              <p className="text-xs text-slate-400">
                 Contact: {activeClient.email} · Last updated{" "}
                 {formatShortDate(activeClient.lastContact)}
               </p>

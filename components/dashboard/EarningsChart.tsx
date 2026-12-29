@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { formatCurrency, INITIAL_MONTHLY_EARNINGS } from "@/lib/demo-data";
 
 const subscribeNoop = () => () => {};
@@ -29,27 +30,27 @@ function ChartTooltip({ active, payload, label }: CustomTooltipProps) {
   const goalEntry = payload.find((item) => item.dataKey === "goal");
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg">
-      <p className="text-xs font-semibold text-slate-900">{label} 2026</p>
+    <div className="rounded-xl border border-blue-400/30 bg-[#091128]/95 px-3.5 py-2.5 shadow-[0_12px_36px_-10px_rgba(37,99,235,0.45)] backdrop-blur-xl">
+      <p className="text-xs font-semibold text-white">{label} 2026</p>
       <div className="mt-1.5 space-y-1 text-xs">
         {earningsEntry?.value !== undefined && (
           <div className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-slate-600">
-              <span className="h-2 w-2 rounded-full bg-blue-600" />
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <span className="h-2 w-2 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.9)]" />
               Earnings
             </span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-white">
               {formatCurrency(earningsEntry.value)}
             </span>
           </div>
         )}
         {goalEntry?.value !== undefined && (
           <div className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-slate-600">
-              <span className="h-2 w-2 rounded-full bg-sky-300" />
+            <span className="flex items-center gap-1.5 text-slate-400">
+              <span className="h-2 w-2 rounded-full bg-violet-400" />
               Target
             </span>
-            <span className="font-medium text-slate-700">
+            <span className="font-medium text-violet-200">
               {formatCurrency(goalEntry.value)}
             </span>
           </div>
@@ -75,18 +76,18 @@ export function EarningsChart() {
 
   return (
     <section className="card-surface p-5 sm:p-6">
-      <div className="flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
+          <h2 className="text-base font-semibold text-white sm:text-lg">
             Monthly Earnings Overview
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+          <p className="mt-0.5 text-xs text-slate-400 sm:text-sm">
             Demo revenue trend compared against monthly income goals
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1">
+          <div className="inline-flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
             {(["area", "bar"] as const).map((type) => (
               <button
                 key={type}
@@ -94,8 +95,8 @@ export function EarningsChart() {
                 onClick={() => setChartType(type)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium capitalize transition ${
                   chartType === type
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white/15 text-white shadow-sm"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 {type}
@@ -103,7 +104,7 @@ export function EarningsChart() {
             ))}
           </div>
 
-          <div className="inline-flex rounded-xl bg-slate-100 p-1">
+          <div className="inline-flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
             {(["6M", "12M"] as const).map((option) => (
               <button
                 key={option}
@@ -111,8 +112,8 @@ export function EarningsChart() {
                 onClick={() => setRange(option)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   range === option
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-sm"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 {option}
@@ -123,28 +124,28 @@ export function EarningsChart() {
       </div>
 
       {/* Mini chart summary strip */}
-      <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-slate-50/90 p-3.5 sm:gap-4">
+      <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 sm:gap-4">
         <div>
-          <p className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">
+          <p className="text-[11px] font-medium tracking-wide text-slate-400 uppercase">
             Period Total
           </p>
-          <p className="mt-1 text-sm font-bold text-slate-900 sm:text-base">
-            {formatCurrency(periodTotal)}
+          <p className="mt-1 text-sm font-bold text-white sm:text-base">
+            <AnimatedCounter value={periodTotal} prefix="$" />
           </p>
         </div>
-        <div className="border-l border-slate-200 pl-3 sm:pl-4">
-          <p className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">
+        <div className="border-l border-white/10 pl-3 sm:pl-4">
+          <p className="text-[11px] font-medium tracking-wide text-slate-400 uppercase">
             Monthly Avg
           </p>
-          <p className="mt-1 text-sm font-bold text-slate-900 sm:text-base">
-            {formatCurrency(averageMonthly)}
+          <p className="mt-1 text-sm font-bold text-white sm:text-base">
+            <AnimatedCounter value={averageMonthly} prefix="$" />
           </p>
         </div>
-        <div className="border-l border-slate-200 pl-3 sm:pl-4">
-          <p className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">
+        <div className="border-l border-white/10 pl-3 sm:pl-4">
+          <p className="text-[11px] font-medium tracking-wide text-slate-400 uppercase">
             Best Month
           </p>
-          <p className="mt-1 text-sm font-bold text-blue-600 sm:text-base">
+          <p className="mt-1 text-sm font-bold text-gradient sm:text-base">
             {highestMonth.month} · {formatCurrency(highestMonth.earnings)}
           </p>
         </div>
@@ -153,72 +154,116 @@ export function EarningsChart() {
       {/* Chart viewport */}
       <div className="mt-5 h-[290px] w-full min-w-0 sm:h-[310px]">
         {!isClient ? (
-          <div className="flex h-full w-full items-center justify-center rounded-xl bg-slate-50 text-xs text-slate-400">
+          <div className="flex h-full w-full items-center justify-center rounded-xl bg-white/[0.03] text-xs text-slate-500">
             Loading chart…
           </div>
         ) : chartType === "area" ? (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
               <defs>
-                <linearGradient id="electricFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0.01} />
+                <linearGradient id="neonFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.42} />
+                  <stop offset="55%" stopColor="#8b5cf6" stopOpacity={0.18} />
+                  <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="neonStroke" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="50%" stopColor="#60a5fa" />
+                  <stop offset="100%" stopColor="#a78bfa" />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="rgba(148,163,184,0.12)"
+              />
               <XAxis
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748b", fontSize: 12 }}
+                tick={{ fill: "#94a3b8", fontSize: 12 }}
                 dy={8}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748b", fontSize: 12 }}
+                tick={{ fill: "#94a3b8", fontSize: 12 }}
                 tickFormatter={(value: number) => `$${value / 1000}k`}
               />
               <Tooltip content={<ChartTooltip />} />
               <Area
                 type="monotone"
                 dataKey="goal"
-                stroke="#93c5fd"
+                stroke="#8b5cf6"
+                strokeOpacity={0.65}
                 strokeWidth={2}
                 strokeDasharray="5 5"
                 fill="none"
+                animationDuration={750}
               />
               <Area
                 type="monotone"
                 dataKey="earnings"
-                stroke="#2563eb"
-                strokeWidth={2.75}
+                stroke="url(#neonStroke)"
+                strokeWidth={3}
                 fillOpacity={1}
-                fill="url(#electricFill)"
-                activeDot={{ r: 5, fill: "#2563eb", stroke: "#ffffff", strokeWidth: 2 }}
+                fill="url(#neonFill)"
+                animationDuration={900}
+                activeDot={{
+                  r: 6,
+                  fill: "#38bdf8",
+                  stroke: "#091128",
+                  strokeWidth: 2,
+                }}
               />
             </AreaChart>
           </ResponsiveContainer>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+              <defs>
+                <linearGradient id="neonBar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="55%" stopColor="#3b82f6" />
+                  <stop offset="100%" stopColor="#7c3aed" />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="rgba(148,163,184,0.12)"
+              />
               <XAxis
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748b", fontSize: 12 }}
+                tick={{ fill: "#94a3b8", fontSize: 12 }}
                 dy={8}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748b", fontSize: 12 }}
+                tick={{ fill: "#94a3b8", fontSize: 12 }}
                 tickFormatter={(value: number) => `$${value / 1000}k`}
               />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: "#eff6ff" }} />
-              <Bar dataKey="goal" fill="#bfdbfe" radius={[6, 6, 0, 0]} maxBarSize={24} />
-              <Bar dataKey="earnings" fill="#2563eb" radius={[6, 6, 0, 0]} maxBarSize={28} />
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ fill: "rgba(59,130,246,0.08)" }}
+              />
+              <Bar
+                dataKey="goal"
+                fill="rgba(139,92,246,0.32)"
+                radius={[6, 6, 0, 0]}
+                maxBarSize={24}
+                animationDuration={750}
+              />
+              <Bar
+                dataKey="earnings"
+                fill="url(#neonBar)"
+                radius={[6, 6, 0, 0]}
+                maxBarSize={28}
+                animationDuration={900}
+              />
             </BarChart>
           </ResponsiveContainer>
         )}

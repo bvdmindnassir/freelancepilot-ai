@@ -10,6 +10,7 @@ import {
   SparklesIcon,
 } from "@/components/ui/Icons";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { RippleButton } from "@/components/ui/RippleButton";
 import { formatShortDate, INITIAL_PROPOSAL_DRAFTS } from "@/lib/demo-data";
 import type { ProposalDraft, ProposalTone } from "@/types";
 
@@ -159,7 +160,7 @@ export function ProposalGenerator() {
       <PageHeader
         badge="Local Template Demo"
         title="AI Proposal Generator"
-        description="Compose structured, client-ready freelance proposals tailored by tone, rate, and scope. Phase 1 uses a local template engine — no paid AI API is called."
+        description="Compose structured, client-ready freelance proposals tailored by tone, rate, and scope. Uses a local template engine — no paid AI API is called."
       />
 
       <DemoBanner text="Proposal generation runs locally using reusable demo templates. Connect your preferred AI provider in Phase 2." />
@@ -170,16 +171,16 @@ export function ProposalGenerator() {
           onSubmit={handleGenerate}
           className="card-surface space-y-5 p-5 sm:p-6 xl:col-span-5"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <h2 className="text-base font-semibold text-slate-900">Proposal Brief</h2>
-            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+            <h2 className="text-base font-semibold text-white">Proposal Brief</h2>
+            <span className="rounded-full border border-violet-400/30 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-violet-300">
               Demo Engine
             </span>
           </div>
 
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Job Title
               </label>
               <input
@@ -187,12 +188,12 @@ export function ProposalGenerator() {
                 required
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Client Name
               </label>
               <input
@@ -200,61 +201,61 @@ export function ProposalGenerator() {
                 required
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Project Scope & Goals
               </label>
               <textarea
                 rows={3}
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
-                className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full resize-none px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Key Skills (comma-separated)
               </label>
               <input
                 type="text"
                 value={skills}
                 onChange={(e) => setSkills(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                   Proposed Rate
                 </label>
                 <input
                   type="text"
                   value={rate}
                   onChange={(e) => setRate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                   Estimated Timeline
                 </label>
                 <input
                   type="text"
                   value={timeline}
                   onChange={(e) => setTimeline(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-2 block text-xs font-semibold text-slate-700">
+              <label className="mb-2 block text-xs font-semibold text-slate-300">
                 Writing Tone
               </label>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -265,8 +266,8 @@ export function ProposalGenerator() {
                     onClick={() => setTone(option)}
                     className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                       tone === option
-                        ? "border-blue-600 bg-blue-600 text-white shadow-sm"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-200 hover:bg-blue-50/60"
+                        ? "border-blue-400/50 bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-[0_0_16px_-4px_rgba(99,102,241,0.65)]"
+                        : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-blue-400/35 hover:bg-white/[0.08]"
                     }`}
                   >
                     {option}
@@ -276,22 +277,18 @@ export function ProposalGenerator() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={generating}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 disabled:opacity-70"
-          >
+          <RippleButton type="submit" disabled={generating} className="w-full px-4 py-3 text-sm">
             <SparklesIcon size={17} />
             {generating ? "Drafting proposal…" : "Generate Demo Proposal"}
-          </button>
+          </RippleButton>
         </form>
 
         {/* Live editable preview */}
         <section className="card-surface flex flex-col p-5 sm:p-6 xl:col-span-7">
-          <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">Generated Proposal Preview</h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <h2 className="text-base font-semibold text-white">Generated Proposal Preview</h2>
+              <p className="mt-0.5 text-xs text-slate-400">
                 Editable draft · {tone} tone · {generatedText.split(/\s+/).filter(Boolean).length} words
               </p>
             </div>
@@ -299,27 +296,28 @@ export function ProposalGenerator() {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-blue-400/40 hover:bg-blue-500/15 hover:text-white"
               >
-                {copied ? <CheckIcon size={14} className="text-emerald-600" /> : <CopyIcon size={14} />}
+                {copied ? <CheckIcon size={14} className="text-emerald-400" /> : <CopyIcon size={14} />}
                 {copied ? "Copied" : "Copy"}
               </button>
               <button
                 type="button"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-blue-400/40 hover:bg-blue-500/15 hover:text-white"
               >
                 <DownloadIcon size={14} />
                 Export .txt
               </button>
-              <button
+              <RippleButton
                 type="button"
+                variant="glass"
                 onClick={handleSaveDraft}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+                className="px-3 py-1.5 text-xs"
               >
-                {savedNotice ? <CheckIcon size={14} className="text-emerald-300" /> : <FileTextIcon size={14} />}
+                {savedNotice ? <CheckIcon size={14} className="text-emerald-400" /> : <FileTextIcon size={14} />}
                 {savedNotice ? "Saved Draft" : "Save Draft"}
-              </button>
+              </RippleButton>
             </div>
           </div>
 
@@ -327,10 +325,10 @@ export function ProposalGenerator() {
             value={generatedText}
             onChange={(e) => setGeneratedText(e.target.value)}
             aria-label="Editable proposal draft"
-            className="mt-4 min-h-[340px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm leading-relaxed text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+            className="glass-input mt-4 min-h-[340px] flex-1 resize-none p-4 text-sm leading-relaxed text-slate-100"
           />
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>Tip: Edit directly above before copying or saving to drafts.</span>
             <span>Client-side demo state (resets on refresh)</span>
           </div>
@@ -341,12 +339,12 @@ export function ProposalGenerator() {
       <section className="card-surface p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 sm:text-lg">Saved Drafts</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="text-base font-semibold text-white sm:text-lg">Saved Drafts</h2>
+            <p className="mt-0.5 text-xs text-slate-400">
               Click any demonstration draft to load it into the editor
             </p>
           </div>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+          <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-slate-200">
             {drafts.length} drafts
           </span>
         </div>
@@ -357,23 +355,23 @@ export function ProposalGenerator() {
               key={draft.id}
               type="button"
               onClick={() => handleLoadDraft(draft)}
-              className="group rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-left transition hover:border-blue-300 hover:bg-blue-50/40"
+              className="group rounded-xl border border-white/10 bg-white/[0.04] p-4 text-left transition hover:border-blue-400/40 hover:bg-blue-500/[0.08]"
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-semibold text-slate-900 group-hover:text-blue-700">
+                <p className="text-sm font-semibold text-white group-hover:text-sky-300">
                   {draft.jobTitle}
                 </p>
-                <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200">
+                <span className="shrink-0 rounded-full border border-violet-400/25 bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-200">
                   {draft.tone}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-400">
                 {draft.clientName} · {draft.rate} · {draft.timeline}
               </p>
-              <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+              <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-300/85">
                 {draft.content}
               </p>
-              <p className="mt-3 text-[11px] font-medium text-slate-400">
+              <p className="mt-3 text-[11px] font-medium text-slate-500">
                 Saved {formatShortDate(draft.createdAt)}
               </p>
             </button>
