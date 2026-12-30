@@ -259,15 +259,15 @@ export function SettingsPanel() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-white">
-                        Live AI Proposal API
+                        Live AI Proposal API (Gemini)
                       </p>
                       <p className="mt-0.5 text-xs text-slate-300/85">
-                        Connect Gemini or another LLM provider to replace local demo templates and power the floating assistant.
+                        Server-side Google Gemini integration powers the AI Proposal Generator using GEMINI_API_KEY and your saved Freelancer Profile.
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-violet-400/30 bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-200">
-                    Phase 2 Planned
+                  <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+                    Integrated
                   </span>
                 </div>
               </div>

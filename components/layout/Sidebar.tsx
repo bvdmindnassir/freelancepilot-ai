@@ -29,7 +29,7 @@ interface NavItem {
 
 const PRIMARY_NAV: NavItem[] = [
   { label: "Dashboard", href: "/", icon: DashboardIcon },
-  { label: "AI Proposal Generator", href: "/proposals", icon: SparklesIcon, badge: "Demo" },
+  { label: "AI Proposal Generator", href: "/proposals", icon: SparklesIcon, badge: "AI" },
   { label: "Job Applications", href: "/applications", icon: BriefcaseIcon },
   { label: "Clients", href: "/clients", icon: UsersIcon },
   { label: "Earnings", href: "/earnings", icon: WalletIcon },

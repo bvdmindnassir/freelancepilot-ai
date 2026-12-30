@@ -1,8 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getSupabaseConfig } from "./env";
 
 export async function createClient() {
+  // @supabase/auth-js calls Date.now() internally for JWT expiry and session checks.
+  // With Cache Components and Partial Prefetching enabled, cookies() can resolve
+  // during runtime prerendering; awaiting io() ensures Supabase auth runs only at
+  // request time inside <Suspense> boundaries without disabling Next.js checks.
+  await io();
+
   const cookieStore = await cookies();
   const { url, publishableKey } = getSupabaseConfig();
 
