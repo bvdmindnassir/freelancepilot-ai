@@ -2,15 +2,23 @@
 
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
+
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
-import { DemoBanner } from "@/components/ui/DemoBanner";
 import { PlusIcon, SearchIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { RippleButton } from "@/components/ui/RippleButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { formatCurrency, formatShortDate, INITIAL_APPLICATIONS } from "@/lib/demo-data";
-import type { ApplicationStatus, JobApplication } from "@/types";
+
+import {
+  formatCurrency,
+  formatShortDate,
+} from "@/lib/demo-data";
+
+import type {
+  ApplicationStatus,
+  JobApplication,
+} from "@/types";
 
 const STATUS_OPTIONS: Array<"All" | ApplicationStatus> = [
   "All",
@@ -29,63 +37,113 @@ const PLATFORMS: JobApplication["platform"][] = [
   "Contra",
 ];
 
-export function ApplicationsManager() {
+interface ApplicationsManagerProps {
+  initialApplications: JobApplication[];
+}
+
+export function ApplicationsManager({
+  initialApplications,
+}: ApplicationsManagerProps) {
   const searchParams = useSearchParams();
-  const [applications, setApplications] = useState<JobApplication[]>(INITIAL_APPLICATIONS);
-  const [statusFilter, setStatusFilter] = useState<"All" | ApplicationStatus>("All");
+
+  const [applications, setApplications] =
+    useState<JobApplication[]>(initialApplications);
+
+  const [statusFilter, setStatusFilter] =
+    useState<"All" | ApplicationStatus>("All");
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [modalOpen, setModalOpen] = useState(() => searchParams.get("new") === "1");
-  const [selectedApp, setSelectedApp] = useState<JobApplication | null>(null);
+
+  const [modalOpen, setModalOpen] = useState(
+    () => searchParams.get("new") === "1"
+  );
+
+  const [selectedApp, setSelectedApp] =
+    useState<JobApplication | null>(null);
 
   const [jobTitle, setJobTitle] = useState("");
   const [clientName, setClientName] = useState("");
   const [company, setCompany] = useState("");
-  const [platform, setPlatform] = useState<JobApplication["platform"]>("Direct");
+
+  const [platform, setPlatform] =
+    useState<JobApplication["platform"]>("Direct");
+
   const [budget, setBudget] = useState("5000");
-  const [budgetType, setBudgetType] = useState<"Fixed" | "Hourly">("Fixed");
-  const [status, setStatus] = useState<ApplicationStatus>("Applied");
+
+  const [budgetType, setBudgetType] =
+    useState<"Fixed" | "Hourly">("Fixed");
+
+  const [status, setStatus] =
+    useState<ApplicationStatus>("Applied");
+
   const [notes, setNotes] = useState("");
 
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+
     return applications.filter((app) => {
-      const matchesStatus = statusFilter === "All" || app.status === statusFilter;
+      const matchesStatus =
+        statusFilter === "All" ||
+        app.status === statusFilter;
+
       const matchesQuery =
         !query ||
         app.jobTitle.toLowerCase().includes(query) ||
         app.clientName.toLowerCase().includes(query) ||
         app.company.toLowerCase().includes(query) ||
         app.platform.toLowerCase().includes(query);
+
       return matchesStatus && matchesQuery;
     });
   }, [applications, statusFilter, searchQuery]);
 
-  function handleStatusChange(id: string, nextStatus: ApplicationStatus) {
+  function handleStatusChange(
+    id: string,
+    nextStatus: ApplicationStatus
+  ) {
     setApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: nextStatus } : app))
+      prev.map((app) =>
+        app.id === id
+          ? { ...app, status: nextStatus }
+          : app
+      )
     );
+
     setSelectedApp((prev) =>
-      prev && prev.id === id ? { ...prev, status: nextStatus } : prev
+      prev && prev.id === id
+        ? { ...prev, status: nextStatus }
+        : prev
     );
   }
 
   function handleCreate(event: FormEvent) {
     event.preventDefault();
+
+    if (!jobTitle.trim() || !clientName.trim()) {
+      return;
+    }
+
     const parsedBudget = Number(budget);
+
     const nextItem: JobApplication = {
       id: `app-${Date.now()}`,
       jobTitle: jobTitle.trim(),
       clientName: clientName.trim(),
       company: company.trim() || "Independent Client",
       platform,
-      budget: Number.isFinite(parsedBudget) && parsedBudget > 0 ? parsedBudget : 0,
+      budget:
+        Number.isFinite(parsedBudget) && parsedBudget > 0
+          ? parsedBudget
+          : 0,
       budgetType,
-      appliedDate: "2026-12-28",
+      appliedDate: new Date().toISOString().slice(0, 10),
       status,
-      matchScore: 90,
-      notes: notes.trim() || "Added locally during demo session.",
+      matchScore: 0,
+      notes: notes.trim(),
     };
+
     setApplications((prev) => [nextItem, ...prev]);
+
     setJobTitle("");
     setClientName("");
     setCompany("");
@@ -94,9 +152,17 @@ export function ApplicationsManager() {
     setModalOpen(false);
   }
 
-  const acceptedCount = applications.filter((a) => a.status === "Accepted").length;
-  const interviewingCount = applications.filter((a) => a.status === "Interviewing").length;
-  const pendingCount = applications.filter((a) => a.status === "Proposal Sent").length;
+  const acceptedCount = applications.filter(
+    (app) => app.status === "Accepted"
+  ).length;
+
+  const interviewingCount = applications.filter(
+    (app) => app.status === "Interviewing"
+  ).length;
+
+  const pendingCount = applications.filter(
+    (app) => app.status === "Proposal Sent"
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -105,36 +171,52 @@ export function ApplicationsManager() {
         title="Job Applications"
         description="Track every freelance submission from initial application to signed contract."
         actions={
-          <RippleButton onClick={() => setModalOpen(true)} className="px-4 py-2.5 text-sm">
+          <RippleButton
+            onClick={() => setModalOpen(true)}
+            className="px-4 py-2.5 text-sm"
+          >
             <PlusIcon size={16} />
             Add Application
           </RippleButton>
         }
       />
 
-      <DemoBanner text="New applications and status changes update in-memory demo state for this session only." />
-
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="card-surface card-surface-hover p-4">
-          <p className="text-xs font-medium text-slate-400">Total Submitted</p>
+          <p className="text-xs font-medium text-slate-400">
+            Total Applications
+          </p>
+
           <p className="mt-1 text-2xl font-bold text-white">
             <AnimatedCounter value={applications.length} />
           </p>
         </div>
+
         <div className="card-surface card-surface-hover p-4">
-          <p className="text-xs font-medium text-slate-400">Pending Proposals</p>
+          <p className="text-xs font-medium text-slate-400">
+            Pending Proposals
+          </p>
+
           <p className="mt-1 text-2xl font-bold text-amber-300">
             <AnimatedCounter value={pendingCount} />
           </p>
         </div>
+
         <div className="card-surface card-surface-hover p-4">
-          <p className="text-xs font-medium text-slate-400">Interviewing</p>
+          <p className="text-xs font-medium text-slate-400">
+            Interviewing
+          </p>
+
           <p className="mt-1 text-2xl font-bold text-sky-300">
             <AnimatedCounter value={interviewingCount} />
           </p>
         </div>
+
         <div className="card-surface card-surface-hover p-4">
-          <p className="text-xs font-medium text-slate-400">Accepted</p>
+          <p className="text-xs font-medium text-slate-400">
+            Accepted
+          </p>
+
           <p className="mt-1 text-2xl font-bold text-emerald-300">
             <AnimatedCounter value={acceptedCount} />
           </p>
@@ -148,11 +230,14 @@ export function ApplicationsManager() {
               size={16}
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
             />
+
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search role, client, or platform…"
+              onChange={(event) =>
+                setSearchQuery(event.target.value)
+              }
+              placeholder="Search role, client, or platform..."
               className="glass-input w-full py-2 pl-9 pr-3.5 text-sm"
             />
           </div>
@@ -177,9 +262,12 @@ export function ApplicationsManager() {
 
         {filtered.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <p className="text-sm font-semibold text-white">No applications match your filters</p>
+            <p className="text-sm font-semibold text-white">
+              No applications found
+            </p>
+
             <p className="mt-1 text-xs text-slate-400">
-              Try clearing the search query or selecting a different status.
+              Add your first application or change your filters.
             </p>
           </div>
         ) : (
@@ -194,46 +282,69 @@ export function ApplicationsManager() {
                     <th className="px-6 py-3">Budget</th>
                     <th className="px-6 py-3">Applied</th>
                     <th className="px-6 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Details</th>
+                    <th className="px-6 py-3 text-right">
+                      Details
+                    </th>
                   </tr>
                 </thead>
+
                 <tbody className="divide-y divide-white/[0.07]">
                   {filtered.map((app) => (
-                    <tr key={app.id} className="transition hover:bg-blue-500/[0.07]">
+                    <tr
+                      key={app.id}
+                      className="transition hover:bg-blue-500/[0.07]"
+                    >
                       <td className="px-6 py-4">
-                        <p className="font-semibold text-white">{app.jobTitle}</p>
-                        <p className="mt-0.5 text-xs text-sky-300">
-                          {app.matchScore}% match score
+                        <p className="font-semibold text-white">
+                          {app.jobTitle}
                         </p>
                       </td>
+
                       <td className="px-6 py-4">
-                        <p className="font-medium text-slate-200">{app.clientName}</p>
-                        <p className="text-xs text-slate-400">{app.company}</p>
+                        <p className="font-medium text-slate-200">
+                          {app.clientName}
+                        </p>
+
+                        <p className="text-xs text-slate-400">
+                          {app.company}
+                        </p>
                       </td>
-                      <td className="px-6 py-4 text-slate-300">{app.platform}</td>
+
+                      <td className="px-6 py-4 text-slate-300">
+                        {app.platform}
+                      </td>
+
                       <td className="px-6 py-4 font-semibold text-white tabular-nums">
                         {formatCurrency(app.budget)}
                         {app.budgetType === "Hourly" ? "/hr" : ""}
                       </td>
+
                       <td className="px-6 py-4 text-slate-400">
                         {formatShortDate(app.appliedDate)}
                       </td>
+
                       <td className="px-6 py-4">
                         <select
                           aria-label={`Change status for ${app.jobTitle}`}
                           value={app.status}
-                          onChange={(e) =>
-                            handleStatusChange(app.id, e.target.value as ApplicationStatus)
+                          onChange={(event) =>
+                            handleStatusChange(
+                              app.id,
+                              event.target.value as ApplicationStatus
+                            )
                           }
                           className="glass-input rounded-lg px-2.5 py-1.5 text-xs font-medium"
                         >
-                          {STATUS_OPTIONS.filter((o) => o !== "All").map((s) => (
-                            <option key={s} value={s}>
-                              {s}
+                          {STATUS_OPTIONS.filter(
+                            (option) => option !== "All"
+                          ).map((option) => (
+                            <option key={option} value={option}>
+                              {option}
                             </option>
                           ))}
                         </select>
                       </td>
+
                       <td className="px-6 py-4 text-right">
                         <button
                           type="button"
@@ -254,22 +365,30 @@ export function ApplicationsManager() {
                 <li key={app.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-white">{app.jobTitle}</p>
+                      <p className="font-semibold text-white">
+                        {app.jobTitle}
+                      </p>
+
                       <p className="text-xs text-slate-400">
                         {app.clientName} · {app.company}
                       </p>
                     </div>
+
                     <StatusBadge status={app.status} />
                   </div>
+
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                     <span>
-                      {app.platform} · {formatShortDate(app.appliedDate)}
+                      {app.platform} ·{" "}
+                      {formatShortDate(app.appliedDate)}
                     </span>
+
                     <span className="font-semibold text-white tabular-nums">
                       {formatCurrency(app.budget)}
                       {app.budgetType === "Hourly" ? "/hr" : ""}
                     </span>
                   </div>
+
                   <button
                     type="button"
                     onClick={() => setSelectedApp(app)}
@@ -288,18 +407,21 @@ export function ApplicationsManager() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Add Job Application"
-        description="Log a new freelance opportunity in your local pipeline."
+        description="Log a new freelance opportunity."
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-300">
               Job Title
             </label>
+
             <input
               type="text"
               required
               value={jobTitle}
-              onChange={(e) => setJobTitle(e.target.value)}
+              onChange={(event) =>
+                setJobTitle(event.target.value)
+              }
               placeholder="e.g., Next.js Customer Portal Redesign"
               className="glass-input w-full px-3.5 py-2.5 text-sm"
             />
@@ -310,23 +432,30 @@ export function ApplicationsManager() {
               <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Client Name
               </label>
+
               <input
                 type="text"
                 required
                 value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
+                onChange={(event) =>
+                  setClientName(event.target.value)
+                }
                 placeholder="e.g., Jordan Lee"
                 className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
+
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Company
               </label>
+
               <input
                 type="text"
                 value={company}
-                onChange={(e) => setCompany(e.target.value)}
+                onChange={(event) =>
+                  setCompany(event.target.value)
+                }
                 placeholder="e.g., Horizon Labs"
                 className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
@@ -338,37 +467,52 @@ export function ApplicationsManager() {
               <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Platform
               </label>
+
               <select
                 value={platform}
-                onChange={(e) => setPlatform(e.target.value as JobApplication["platform"])}
+                onChange={(event) =>
+                  setPlatform(
+                    event.target.value as JobApplication["platform"]
+                  )
+                }
                 className="glass-input w-full px-3 py-2.5 text-sm"
               >
-                {PLATFORMS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
+                {PLATFORMS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
                   </option>
                 ))}
               </select>
             </div>
+
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Budget ($)
               </label>
+
               <input
                 type="number"
                 min={0}
                 value={budget}
-                onChange={(e) => setBudget(e.target.value)}
+                onChange={(event) =>
+                  setBudget(event.target.value)
+                }
                 className="glass-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
+
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Rate Type
               </label>
+
               <select
                 value={budgetType}
-                onChange={(e) => setBudgetType(e.target.value as "Fixed" | "Hourly")}
+                onChange={(event) =>
+                  setBudgetType(
+                    event.target.value as "Fixed" | "Hourly"
+                  )
+                }
                 className="glass-input w-full px-3 py-2.5 text-sm"
               >
                 <option value="Fixed">Fixed</option>
@@ -381,14 +525,19 @@ export function ApplicationsManager() {
             <label className="mb-1.5 block text-xs font-semibold text-slate-300">
               Initial Status
             </label>
+
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
+              onChange={(event) =>
+                setStatus(event.target.value as ApplicationStatus)
+              }
               className="glass-input w-full px-3 py-2.5 text-sm"
             >
-              {STATUS_OPTIONS.filter((o) => o !== "All").map((s) => (
-                <option key={s} value={s}>
-                  {s}
+              {STATUS_OPTIONS.filter(
+                (option) => option !== "All"
+              ).map((option) => (
+                <option key={option} value={option}>
+                  {option}
                 </option>
               ))}
             </select>
@@ -398,11 +547,14 @@ export function ApplicationsManager() {
             <label className="mb-1.5 block text-xs font-semibold text-slate-300">
               Notes
             </label>
+
             <textarea
               rows={3}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Key deliverables, interview dates, or follow-up notes…"
+              onChange={(event) =>
+                setNotes(event.target.value)
+              }
+              placeholder="Key deliverables, interview dates, or follow-up notes..."
               className="glass-input w-full resize-none px-3.5 py-2.5 text-sm"
             />
           </div>
@@ -415,7 +567,11 @@ export function ApplicationsManager() {
             >
               Cancel
             </button>
-            <RippleButton type="submit" className="px-4 py-2 text-sm">
+
+            <RippleButton
+              type="submit"
+              className="px-4 py-2 text-sm"
+            >
               Save Application
             </RippleButton>
           </div>
@@ -427,23 +583,34 @@ export function ApplicationsManager() {
         onClose={() => setSelectedApp(null)}
         title={selectedApp?.jobTitle ?? "Application Details"}
         description={
-          selectedApp ? `${selectedApp.clientName} · ${selectedApp.company}` : undefined
+          selectedApp
+            ? `${selectedApp.clientName} · ${selectedApp.company}`
+            : undefined
         }
       >
         {selectedApp && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-4">
               <div>
-                <p className="text-xs text-slate-400">Current Status</p>
+                <p className="text-xs text-slate-400">
+                  Current Status
+                </p>
+
                 <div className="mt-1">
                   <StatusBadge status={selectedApp.status} />
                 </div>
               </div>
+
               <div className="text-right">
-                <p className="text-xs text-slate-400">Proposed Budget</p>
+                <p className="text-xs text-slate-400">
+                  Proposed Budget
+                </p>
+
                 <p className="mt-0.5 text-base font-bold text-white tabular-nums">
                   {formatCurrency(selectedApp.budget)}
-                  {selectedApp.budgetType === "Hourly" ? "/hr" : " fixed"}
+                  {selectedApp.budgetType === "Hourly"
+                    ? "/hr"
+                    : " fixed"}
                 </p>
               </div>
             </div>
@@ -451,10 +618,17 @@ export function ApplicationsManager() {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
                 <p className="text-slate-400">Platform</p>
-                <p className="mt-1 font-semibold text-white">{selectedApp.platform}</p>
+
+                <p className="mt-1 font-semibold text-white">
+                  {selectedApp.platform}
+                </p>
               </div>
+
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                <p className="text-slate-400">Applied Date</p>
+                <p className="text-slate-400">
+                  Applied Date
+                </p>
+
                 <p className="mt-1 font-semibold text-white">
                   {formatShortDate(selectedApp.appliedDate)}
                 </p>
@@ -462,7 +636,10 @@ export function ApplicationsManager() {
             </div>
 
             <div>
-              <p className="text-xs font-semibold text-slate-300">Notes</p>
+              <p className="text-xs font-semibold text-slate-300">
+                Notes
+              </p>
+
               <p className="mt-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-sm leading-relaxed text-slate-200">
                 {selectedApp.notes}
               </p>
@@ -472,16 +649,22 @@ export function ApplicationsManager() {
               <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Update Status
               </label>
+
               <select
                 value={selectedApp.status}
-                onChange={(e) =>
-                  handleStatusChange(selectedApp.id, e.target.value as ApplicationStatus)
+                onChange={(event) =>
+                  handleStatusChange(
+                    selectedApp.id,
+                    event.target.value as ApplicationStatus
+                  )
                 }
                 className="glass-input w-full px-3.5 py-2.5 text-sm font-medium"
               >
-                {STATUS_OPTIONS.filter((o) => o !== "All").map((s) => (
-                  <option key={s} value={s}>
-                    {s}
+                {STATUS_OPTIONS.filter(
+                  (option) => option !== "All"
+                ).map((option) => (
+                  <option key={option} value={option}>
+                    {option}
                   </option>
                 ))}
               </select>
