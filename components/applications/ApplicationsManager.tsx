@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useTransition, type FormEvent } from "react";
 
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { PlusIcon, SearchIcon } from "@/components/ui/Icons";
@@ -14,6 +14,10 @@ import {
   formatCurrency,
   formatShortDate,
 } from "@/lib/demo-data";
+import {
+  createJobApplication,
+  updateJobApplicationStatus,
+} from "@/app/(dashboard)/applications/actions";
 
 import type {
   ApplicationStatus,
@@ -46,8 +50,11 @@ export function ApplicationsManager({
 }: ApplicationsManagerProps) {
   const searchParams = useSearchParams();
 
-  const [applications, setApplications] =
-    useState<JobApplication[]>(initialApplications);
+  // Server data is the source of truth. The actions revalidate the page,
+  // which passes fresh applications back in.
+  const applications = initialApplications;
+  const [isPending, startTransition] = useTransition();
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [statusFilter, setStatusFilter] =
     useState<"All" | ApplicationStatus>("All");
@@ -58,8 +65,8 @@ export function ApplicationsManager({
     () => searchParams.get("new") === "1"
   );
 
-  const [selectedApp, setSelectedApp] =
-    useState<JobApplication | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedApp = applications.find((app) => app.id === selectedId) ?? null;
 
   const [jobTitle, setJobTitle] = useState("");
   const [clientName, setClientName] = useState("");
@@ -97,59 +104,59 @@ export function ApplicationsManager({
     });
   }, [applications, statusFilter, searchQuery]);
 
-  function handleStatusChange(
-    id: string,
-    nextStatus: ApplicationStatus
-  ) {
-    setApplications((prev) =>
-      prev.map((app) =>
-        app.id === id
-          ? { ...app, status: nextStatus }
-          : app
-      )
-    );
-
-    setSelectedApp((prev) =>
-      prev && prev.id === id
-        ? { ...prev, status: nextStatus }
-        : prev
-    );
+  function handleStatusChange(id: string, nextStatus: ApplicationStatus) {
+    setMessage(null);
+    startTransition(async () => {
+      try {
+        const result = await updateJobApplicationStatus(id, nextStatus);
+        setMessage(
+          result.success
+            ? { ok: true, text: "Status updated." }
+            : { ok: false, text: `Status not updated: ${result.error}` }
+        );
+      } catch {
+        setMessage({ ok: false, text: "Status not updated. Check your connection and try again." });
+      }
+    });
   }
 
   function handleCreate(event: FormEvent) {
     event.preventDefault();
-
-    if (!jobTitle.trim() || !clientName.trim()) {
-      return;
-    }
+    if (isPending || !jobTitle.trim() || !clientName.trim()) return;
 
     const parsedBudget = Number(budget);
+    setMessage(null);
 
-    const nextItem: JobApplication = {
-      id: `app-${Date.now()}`,
-      jobTitle: jobTitle.trim(),
-      clientName: clientName.trim(),
-      company: company.trim() || "Independent Client",
-      platform,
-      budget:
-        Number.isFinite(parsedBudget) && parsedBudget > 0
-          ? parsedBudget
-          : 0,
-      budgetType,
-      appliedDate: new Date().toISOString().slice(0, 10),
-      status,
-      matchScore: 0,
-      notes: notes.trim(),
-    };
+    startTransition(async () => {
+      try {
+        const result = await createJobApplication({
+          job_title: jobTitle.trim(),
+          client_name: clientName.trim(),
+          company: company.trim() || "Independent Client",
+          platform,
+          budget: Number.isFinite(parsedBudget) && parsedBudget > 0 ? parsedBudget : 0,
+          budget_type: budgetType,
+          status,
+          applied_date: new Date().toLocaleDateString("en-CA"), // local YYYY-MM-DD
+          notes: notes.trim(),
+        });
 
-    setApplications((prev) => [nextItem, ...prev]);
+        if (!result.success) {
+          setMessage({ ok: false, text: `Not saved: ${result.error}` });
+          return;
+        }
 
-    setJobTitle("");
-    setClientName("");
-    setCompany("");
-    setBudget("5000");
-    setNotes("");
-    setModalOpen(false);
+        setJobTitle("");
+        setClientName("");
+        setCompany("");
+        setBudget("5000");
+        setNotes("");
+        setModalOpen(false);
+        setMessage({ ok: true, text: "Application saved." });
+      } catch {
+        setMessage({ ok: false, text: "Not saved. Check your connection and try again." });
+      }
+    });
   }
 
   const acceptedCount = applications.filter(
@@ -180,6 +187,12 @@ export function ApplicationsManager({
           </RippleButton>
         }
       />
+
+      {message && (
+        <p role="status" className={`text-sm ${message.ok ? "text-emerald-300" : "text-red-300"}`}>
+          {message.text}
+        </p>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="card-surface card-surface-hover p-4">
@@ -325,6 +338,7 @@ export function ApplicationsManager({
 
                       <td className="px-6 py-4">
                         <select
+                          disabled={isPending}
                           aria-label={`Change status for ${app.jobTitle}`}
                           value={app.status}
                           onChange={(event) =>
@@ -348,7 +362,7 @@ export function ApplicationsManager({
                       <td className="px-6 py-4 text-right">
                         <button
                           type="button"
-                          onClick={() => setSelectedApp(app)}
+                          onClick={() => setSelectedId(app.id)}
                           className="text-xs font-semibold text-sky-400 transition hover:text-sky-300"
                         >
                           View
@@ -391,7 +405,7 @@ export function ApplicationsManager({
 
                   <button
                     type="button"
-                    onClick={() => setSelectedApp(app)}
+                    onClick={() => setSelectedId(app.id)}
                     className="text-xs font-semibold text-sky-400"
                   >
                     View details & update status
@@ -410,6 +424,11 @@ export function ApplicationsManager({
         description="Log a new freelance opportunity."
       >
         <form onSubmit={handleCreate} className="space-y-4">
+          {message && (
+        <p role="status" className={`text-sm ${message.ok ? "text-emerald-300" : "text-red-300"}`}>
+          {message.text}
+        </p>
+      )}
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-300">
               Job Title
@@ -570,9 +589,10 @@ export function ApplicationsManager({
 
             <RippleButton
               type="submit"
+              disabled={isPending}
               className="px-4 py-2 text-sm"
             >
-              Save Application
+              {isPending ? "Saving..." : "Save Application"}
             </RippleButton>
           </div>
         </form>
@@ -580,7 +600,7 @@ export function ApplicationsManager({
 
       <Modal
         open={Boolean(selectedApp)}
-        onClose={() => setSelectedApp(null)}
+        onClose={() => setSelectedId(null)}
         title={selectedApp?.jobTitle ?? "Application Details"}
         description={
           selectedApp
@@ -590,6 +610,11 @@ export function ApplicationsManager({
       >
         {selectedApp && (
           <div className="space-y-4">
+            {message && (
+        <p role="status" className={`text-sm ${message.ok ? "text-emerald-300" : "text-red-300"}`}>
+          {message.text}
+        </p>
+      )}
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-4">
               <div>
                 <p className="text-xs text-slate-400">
@@ -651,6 +676,7 @@ export function ApplicationsManager({
               </label>
 
               <select
+                disabled={isPending}
                 value={selectedApp.status}
                 onChange={(event) =>
                   handleStatusChange(

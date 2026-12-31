@@ -29,13 +29,15 @@ export function mapDatabaseApplication(
     (value) => value === row.platform
   ) ?? "Direct";
 
-  const statusMap: Record<string, JobApplication["status"]> = {
-    Saved: "Applied",
-    Applied: "Applied",
-    Interviewing: "Interviewing",
-    Accepted: "Accepted",
-    Rejected: "Declined",
-  };
+  const allowedStatuses = [
+    "Applied",
+    "Proposal Sent",
+    "Interviewing",
+    "Accepted",
+    "Declined",
+  ] as const;
+
+  const status = allowedStatuses.find((value) => value === row.status) ?? "Applied";
 
   return {
     id: row.id,
@@ -46,7 +48,7 @@ export function mapDatabaseApplication(
     budget: Number(row.budget ?? 0),
     budgetType: row.budget_type === "Hourly" ? "Hourly" : "Fixed",
     appliedDate: row.applied_date ?? row.created_at,
-    status: statusMap[row.status] ?? "Applied",
+    status,
     matchScore: 0,
     notes: row.notes ?? "",
   };

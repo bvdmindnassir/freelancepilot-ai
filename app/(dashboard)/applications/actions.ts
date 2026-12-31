@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import type { ApplicationStatus } from "@/types";
 
 export async function createJobApplication(data: {
   job_title: string;
@@ -10,7 +11,8 @@ export async function createJobApplication(data: {
   platform: string;
   budget: number;
   budget_type: "Fixed" | "Hourly";
-  status: string;
+  status: ApplicationStatus;
+  applied_date: string;
   notes?: string;
 }) {
   const supabase = await createClient();
@@ -35,6 +37,7 @@ export async function createJobApplication(data: {
       budget: data.budget,
       budget_type: data.budget_type,
       status: data.status,
+      applied_date: data.applied_date,
       notes: data.notes || null,
     });
 
@@ -49,7 +52,7 @@ export async function createJobApplication(data: {
 
 export async function updateJobApplicationStatus(
   id: string,
-  status: string
+  status: ApplicationStatus
 ) {
   const supabase = await createClient();
 
@@ -64,9 +67,11 @@ export async function updateJobApplicationStatus(
 
   const { error } = await supabase
     .from("job_applications")
-    .update({ status })
+    .update({ status, updated_at: new Date().toISOString() })
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("id")
+    .single(); // fails if no row was changed
 
   if (error) {
     return { success: false, error: error.message };

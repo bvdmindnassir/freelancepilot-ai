@@ -1,15 +1,15 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
-import { DemoBanner } from "@/components/ui/DemoBanner";
 import { MailIcon, MapPinIcon, PlusIcon, SearchIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { RippleButton } from "@/components/ui/RippleButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TiltCard } from "@/components/ui/TiltCard";
-import { formatCurrency, formatShortDate, INITIAL_CLIENTS } from "@/lib/demo-data";
+import { formatCurrency, formatShortDate } from "@/lib/demo-data";
+import { createClientRecord } from "@/app/(dashboard)/clients/actions";
 import type { Client, ClientStatus } from "@/types";
 
 const CLIENT_STATUSES: Array<"All" | ClientStatus> = [
@@ -29,8 +29,10 @@ function getInitials(name: string): string {
     .join("");
 }
 
-export function ClientsDirectory() {
-  const [clients, setClients] = useState<Client[]>(INITIAL_CLIENTS);
+export function ClientsDirectory({ initialClients }: { initialClients: Client[] }) {
+  const clients = initialClients;
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | ClientStatus>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -65,28 +67,34 @@ export function ClientsDirectory() {
 
   function handleAddClient(event: FormEvent) {
     event.preventDefault();
-    const newClient: Client = {
-      id: `cli-${Date.now()}`,
-      name: name.trim(),
-      company: company.trim(),
-      email: email.trim() || "contact@demo-client.example",
-      location: location.trim() || "Remote",
-      status,
-      activeProjects: status === "Active" || status === "Retainer" ? 1 : 0,
-      totalSpent: 0,
-      lastContact: "2026-12-28",
-      industry: industry.trim() || "Technology",
-      avatarColor: "bg-gradient-to-br from-blue-500 to-violet-600",
-      recentProject: recentProject.trim() || "Initial Discovery",
-    };
-    setClients((prev) => [newClient, ...prev]);
-    setName("");
-    setCompany("");
-    setEmail("");
-    setLocation("");
-    setIndustry("");
-    setRecentProject("");
-    setModalOpen(false);
+    if (isPending || !name.trim() || !company.trim()) return;
+    setError("");
+    startTransition(async () => {
+      try {
+        const result = await createClientRecord({
+          name: name.trim(),
+          company: company.trim(),
+          email: email.trim(),
+          location: location.trim(),
+          industry: industry.trim(),
+          recent_project: recentProject.trim(),
+          status,
+        });
+        if (!result.success) {
+          setError(`Not saved: ${result.error}`);
+          return;
+        }
+        setName("");
+        setCompany("");
+        setEmail("");
+        setLocation("");
+        setIndustry("");
+        setRecentProject("");
+        setModalOpen(false);
+      } catch {
+        setError("Not saved. Check your connection and try again.");
+      }
+    });
   }
 
   return (
@@ -102,8 +110,6 @@ export function ClientsDirectory() {
           </RippleButton>
         }
       />
-
-      <DemoBanner text="All client profiles, contact emails, and spend totals are placeholder demonstration records." />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="card-surface card-surface-hover p-4">
@@ -168,7 +174,7 @@ export function ClientsDirectory() {
         <div className="card-surface px-6 py-14 text-center">
           <p className="text-sm font-semibold text-white">No clients match your search</p>
           <p className="mt-1 text-xs text-slate-400">
-            Adjust the filter or add a new demonstration client.
+            Adjust the filter or add a client.
           </p>
         </div>
       ) : (
@@ -248,7 +254,7 @@ export function ClientsDirectory() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Add New Client"
-        description="Create a local demonstration client record."
+        description="Save a client to your account."
       >
         <form onSubmit={handleAddClient} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -349,6 +355,8 @@ export function ClientsDirectory() {
             />
           </div>
 
+          {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+
           <div className="flex justify-end gap-2.5 pt-2">
             <button
               type="button"
@@ -357,8 +365,8 @@ export function ClientsDirectory() {
             >
               Cancel
             </button>
-            <RippleButton type="submit" className="px-4 py-2 text-sm">
-              Add Client
+            <RippleButton type="submit" disabled={isPending} className="px-4 py-2 text-sm">
+              {isPending ? "Saving..." : "Add Client"}
             </RippleButton>
           </div>
         </form>
