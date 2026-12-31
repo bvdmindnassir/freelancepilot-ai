@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
 import { ArrowRightIcon, PlusIcon, SparklesIcon, WalletIcon } from "@/components/ui/Icons";
 import { TiltCard } from "@/components/ui/TiltCard";
 
 const QUICK_ACTIONS = [
   {
     title: "Generate Proposal",
-    description: "Draft a tailored client pitch with the demo template engine.",
+    description: "Draft a tailored client pitch with Gemini AI.",
     href: "/proposals",
     icon: SparklesIcon,
     primary: true,
@@ -85,24 +84,6 @@ export function QuickActions() {
           </div>
         </div>
 
-        {/* Animated goal progress bar */}
-        <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-200">December Goal Progress</span>
-            <span className="font-bold text-gradient">114%</span>
-          </div>
-          <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/10">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 shadow-[0_0_14px_rgba(59,130,246,0.7)]"
-            />
-          </div>
-          <p className="mt-2 text-xs text-slate-400">
-            $11,420 earned of $10,000 demo monthly target
-          </p>
-        </div>
       </section>
     </TiltCard>
   );

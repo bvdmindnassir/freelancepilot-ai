@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { formatCurrency, formatShortDate, INITIAL_APPLICATIONS } from "@/lib/demo-data";
+import { formatCurrency, formatShortDate } from "@/lib/demo-data";
 
-export function RecentApplications() {
-  const recent = INITIAL_APPLICATIONS.slice(0, 5);
+import type { JobApplication } from "@/types";
+
+export function RecentApplications({ applications: recent }: { applications: JobApplication[] }) {
 
   return (
     <section className="card-surface overflow-hidden">
@@ -14,7 +15,7 @@ export function RecentApplications() {
             Recent Applications
           </h2>
           <p className="mt-0.5 text-xs text-slate-400 sm:text-sm">
-            Latest job submissions and proposal statuses (demo data)
+            Latest job submissions and proposal statuses
           </p>
         </div>
         <Link
@@ -28,6 +29,10 @@ export function RecentApplications() {
           />
         </Link>
       </div>
+
+      {recent.length === 0 && (
+        <p className="px-6 py-8 text-center text-sm text-slate-400">No applications yet.</p>
+      )}
 
       {/* Desktop table */}
       <div className="hidden overflow-x-auto md:block">
@@ -50,8 +55,7 @@ export function RecentApplications() {
                 <td className="px-6 py-4">
                   <p className="font-semibold text-white">{app.jobTitle}</p>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    {app.platform} ·{" "}
-                    <span className="text-sky-300">{app.matchScore}% match</span>
+                    {app.platform}
                   </p>
                 </td>
                 <td className="px-6 py-4">
@@ -63,7 +67,7 @@ export function RecentApplications() {
                   {app.budgetType === "Hourly" ? "/hr" : ""}
                 </td>
                 <td className="px-6 py-4 text-slate-400">
-                  {formatShortDate(app.appliedDate)}
+                  {formatShortDate(app.appliedDate.slice(0, 10))}
                 </td>
                 <td className="px-6 py-4 text-right">
                   <StatusBadge status={app.status} />
@@ -88,7 +92,7 @@ export function RecentApplications() {
               <StatusBadge status={app.status} />
             </div>
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>{formatShortDate(app.appliedDate)}</span>
+              <span>{formatShortDate(app.appliedDate.slice(0, 10))}</span>
               <span className="font-semibold text-slate-200 tabular-nums">
                 {formatCurrency(app.budget)}
                 {app.budgetType === "Hourly" ? "/hr" : ""}

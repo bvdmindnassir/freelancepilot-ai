@@ -1,7 +1,6 @@
 import { EarningsChart } from "@/components/dashboard/EarningsChart";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { RecentApplications } from "@/components/dashboard/RecentApplications";
-import { DemoBanner } from "@/components/ui/DemoBanner";
 import {
   BriefcaseIcon,
   FileTextIcon,
@@ -12,26 +11,46 @@ import {
 } from "@/components/ui/Icons";
 import { RippleLink } from "@/components/ui/RippleButton";
 import { StatCard } from "@/components/ui/StatCard";
-import {
-  formatCurrency,
-  INITIAL_APPLICATIONS,
-  INITIAL_CLIENTS,
-  INITIAL_MONTHLY_EARNINGS,
-} from "@/lib/demo-data";
+import { Suspense } from "react";
+import { createClient } from "@/lib/supabase/server";
+import { mapDatabaseApplication } from "@/lib/application-mapper";
+
+const money = (value: number, currency: "USD" | "KES") =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency }).format(value);
 
 export default function DashboardPage() {
-  const totalApplications = INITIAL_APPLICATIONS.length;
-  const pendingProposals = INITIAL_APPLICATIONS.filter(
-    (item) => item.status === "Proposal Sent"
-  ).length;
-  const activeProjects = INITIAL_CLIENTS.reduce(
-    (sum, client) => sum + client.activeProjects,
-    0
+  return (
+    <Suspense fallback={<div className="card-surface p-8 text-center text-sm text-slate-400">Loading your dashboard...</div>}>
+      <Dashboard />
+    </Suspense>
   );
-  const totalEarnings = INITIAL_MONTHLY_EARNINGS.reduce(
-    (sum, month) => sum + month.earnings,
-    0
-  );
+}
+
+async function Dashboard() {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) {
+    return <div className="card-surface p-6 text-sm text-red-300">Please sign in to view your dashboard.</div>;
+  }
+  const userId = auth.user.id;
+
+  const [apps, clients, payments] = await Promise.all([
+    supabase.from("job_applications").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+    supabase.from("clients").select("status").eq("user_id", userId),
+    supabase.from("payments").select("amount, currency, payment_date").eq("user_id", userId),
+  ]);
+  if (apps.error || clients.error || payments.error) {
+    return <div className="card-surface p-6 text-sm text-red-300">Unable to load your dashboard. Please refresh the page.</div>;
+  }
+
+  const applications = apps.data.map(mapDatabaseApplication);
+  const totalApplications = applications.length;
+  const pendingProposals = applications.filter((item) => item.status === "Proposal Sent").length;
+  const activeClients = clients.data.filter((c) => c.status === "Active" || c.status === "Retainer").length;
+  const total = (currency: "USD" | "KES") =>
+    payments.data
+      .filter((p) => p.currency === currency)
+      .reduce((sum, p) => sum + Math.round(Number(p.amount) * 100), 0) / 100;
 
   return (
     <div className="space-y-6">
@@ -79,48 +98,41 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <DemoBanner />
-
       {/* 3D Tilt KPI statistics cards with animated counters */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Total Applications"
           value={String(totalApplications)}
-          numericValue={totalApplications}
-          change="+24%"
-          changeLabel="vs last month"
-          trend="up"
+          change={"All time"}
+          changeLabel="saved to your account"
+          trend="neutral"
           accent="blue"
           icon={<BriefcaseIcon size={21} />}
         />
         <StatCard
-          title="Active Projects"
-          value={String(activeProjects)}
-          numericValue={activeProjects}
-          change="+2"
-          changeLabel="new kickoffs this month"
-          trend="up"
+          title="Active Clients"
+          value={String(activeClients)}
+          change={"Current"}
+          changeLabel="active and retainer"
+          trend="neutral"
           accent="sky"
           icon={<RocketIcon size={21} />}
         />
         <StatCard
           title="Pending Proposals"
           value={String(pendingProposals)}
-          numericValue={pendingProposals}
-          change="Awaiting"
-          changeLabel="avg reply in 3 days"
+          change={"Awaiting"}
+          changeLabel="marked Proposal Sent"
           trend="neutral"
           accent="violet"
           icon={<FileTextIcon size={21} />}
         />
         <StatCard
           title="Total Earnings"
-          value={formatCurrency(totalEarnings)}
-          numericValue={totalEarnings}
-          valuePrefix="$"
-          change="+18.4%"
-          changeLabel="annual demo revenue"
-          trend="up"
+          value={money(total("USD"), "USD")}
+          change={money(total("KES"), "KES")}
+          changeLabel="received in shillings"
+          trend="neutral"
           accent="emerald"
           icon={<WalletIcon size={21} />}
         />
@@ -129,7 +141,7 @@ export default function DashboardPage() {
       {/* Main analytics & quick actions grid */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
-          <EarningsChart />
+          <EarningsChart payments={payments.data} />
         </div>
         <div>
           <QuickActions />
@@ -137,7 +149,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Recent applications table */}
-      <RecentApplications />
+      <RecentApplications applications={applications.slice(0, 5)} />
     </div>
   );
 }
