@@ -1,3 +1,4 @@
+import { ManageSection } from "@/components/records/ManageSection";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -26,9 +27,12 @@ async function ApplicationsContent() {
   );
 
   return (
-    <ApplicationsManager
+    <>
+      <ApplicationsManager
       initialApplications={applications}
     />
+      <ManageSection table="job_applications" />
+    </>
   );
 }
 

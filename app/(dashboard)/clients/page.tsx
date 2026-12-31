@@ -1,3 +1,4 @@
+import { ManageSection } from "@/components/records/ManageSection";
 import type { Metadata } from "next";
 import { ClientsDirectory } from "@/components/clients/ClientsDirectory";
 import { createClient } from "@/lib/supabase/server";
@@ -40,5 +41,8 @@ export default async function ClientsPage() {
     avatarColor: "bg-gradient-to-br from-blue-500 to-violet-600",
   }));
 
-  return <ClientsDirectory initialClients={clients} />;
+  return <>
+      <ClientsDirectory initialClients={clients} />
+      <ManageSection table="clients" />
+    </>;
 }

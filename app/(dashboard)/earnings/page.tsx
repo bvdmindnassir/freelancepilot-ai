@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+import { ManageSection } from "@/components/records/ManageSection";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { EarningsAnalytics } from "@/components/earnings/EarningsAnalytics";
@@ -53,6 +54,7 @@ async function EarningsContent() {
       />
 
       <InvoiceForm clients={clientsResult.data ?? []} />
+      <ManageSection table="invoices" />
     </div>
   );
 }
